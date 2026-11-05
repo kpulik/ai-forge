@@ -11,9 +11,15 @@ if [[ -d ".cache/agency-agents" ]]; then
     cd .cache/agency-agents && git pull --quiet && cd ../..
 fi
 
-if [[ -d ".cache/impeccable" ]]; then
-    echo "[2/3] Updating Impeccable..."
-    cd .cache/impeccable && git pull --quiet && cd ../..
+if [[ -d ".cache/anthropic-skills" ]]; then
+    echo "[2/3] Updating frontend-design skill..."
+    cd .cache/anthropic-skills && git pull --quiet && cd ../..
+    for d in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+        if [[ -d "$d/frontend-design" ]]; then
+            rm -rf "$d/frontend-design"
+            cp -R .cache/anthropic-skills/skills/frontend-design "$d/frontend-design"
+        fi
+    done
 fi
 
 echo "[3/3] Updating PromptFoo..."

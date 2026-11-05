@@ -15,31 +15,14 @@ When asked to work on a specific domain, load the appropriate agent persona from
 - Analytics -> data-analyst
 - Marketing -> growth-hacker
 
-## Frontend Design Rules (via Impeccable)
+## Frontend Design (Anthropic `frontend-design` skill)
 
-When building any UI or frontend code:
+For any UI work (new pages, components, dashboards, restyles), load the `frontend-design` skill (source: https://github.com/anthropics/skills/tree/main/skills/frontend-design) before writing code, and follow its process: design plan (tokens + wireframe), review the plan against generic defaults, build, then screenshot and critique.
 
-1. NEVER use Inter, Roboto, or Arial fonts
-2. NEVER use purple gradients on white backgrounds
-3. NEVER use generic card-based layouts without personality
-4. ALWAYS choose a bold aesthetic direction first
-5. Use OKLCH color space for perceptually uniform colors
-6. Prefer CSS custom properties for theming
-7. Add purposeful animations (not decorative bounces)
-8. Simpler is better: remove unnecessary complexity
-9. Brand colors with intentional accent palette, not evenly distributed pastels
-10. One memorable micro-interaction per component, not animations on everything
-
-## Anti-Patterns (explicitly avoid these)
-
-- Inter, Roboto, Arial, or system-ui as display fonts
-- Purple-on-white gradient hero sections
-- Uniform rounded rectangles with drop shadows everywhere
-- Bounce or elastic easing on UI elements
-- Pure black (#000) text on pure white (#FFF) backgrounds
-- Evenly distributed pastel color palettes with no dominant accent
-- Card grids that all look the same with no visual hierarchy
-- Gray placeholder text on colored backgrounds (poor contrast)
+- The brief's own words win. If the user specifies a direction, follow it exactly.
+- No standing style preferences live in this file. Pick the direction per project from its subject matter; do not reuse one look across projects.
+- Modifying an existing product: preserve its design language unless a redesign is requested.
+- Quality floor: responsive to mobile, visible keyboard focus, reduced motion respected, accessible contrast.
 
 ## Code Quality
 

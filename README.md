@@ -2,9 +2,9 @@
 
 **Four open-source AI developer tools, unified into one setup script and one local dashboard. Local-first, with no required API costs when using Ollama.**
 
-AI Dev Utility combines [The Agency](https://github.com/msitarzewski/agency-agents), [Impeccable](https://github.com/pbakaus/impeccable), [PromptFoo](https://github.com/promptfoo/promptfoo), and MiniFish (a lightweight local version of [MiroFish](https://github.com/666ghj/MiroFish)) into a single `setup.sh` that installs Claude Code personas and design rules, sets up PromptFoo configs, and provides a local dashboard for MiniFish and PromptFoo evals. Setup time depends on downloads.
+AI Dev Utility combines [The Agency](https://github.com/msitarzewski/agency-agents), [Anthropic's frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design), [PromptFoo](https://github.com/promptfoo/promptfoo), and MiniFish (a lightweight local version of [MiroFish](https://github.com/666ghj/MiroFish)) into a single `setup.sh` that installs Claude Code personas and design rules, sets up PromptFoo configs, and provides a local dashboard for MiniFish and PromptFoo evals. Setup time depends on downloads.
 
-MiniFish runs locally on Ollama. PromptFoo configs default to Ollama but can target cloud providers if you choose. The Agency and Impeccable are Claude Code instruction files (no model runtime). Provider fees apply only if you use cloud APIs.
+MiniFish runs locally on Ollama. PromptFoo configs default to Ollama but can target cloud providers if you choose. The Agency and frontend-design are Claude Code instruction files (no model runtime). Provider fees apply only if you use cloud APIs.
 
 ## Quick start
 
@@ -35,16 +35,16 @@ To also install Ollama and pull a local model:
 - **Node.js 18+** and npm
 - **Python 3.10+**
 - **Git**
-- **Claude Code** (optional; needed for Agency and Impeccable integration)
+- **Claude Code** (optional; needed for Agency and frontend-design integration)
 - **Ollama** (required for MiniFish and local PromptFoo evals)
 
 ## How each tool works
 
-### Always on (passive) - The Agency + Impeccable
+### Always on (passive) - The Agency + frontend-design
 
-These install files globally into `~/.claude/agents/` and `~/.claude/skills/`. Once set up, they're active in every Claude Code session on your Mac, across every project. There's nothing to run. Claude Code automatically reads the agent persona files and applies the design rules.
+These install files globally into `~/.claude/agents/`, `~/.claude/skills/` and `~/.agents/skills/` (Codex). Once set up, they're active in every Claude Code session on your Mac, across every project. There's nothing to run. Claude Code automatically reads the agent persona files and loads the design skill for UI work.
 
-They do not run a local model by themselves; they are instruction packs consumed by Claude Code.
+They do not run a local model by themselves; they are instruction packs consumed by Claude Code. Setup also marks the hard-coded fonts and palettes in the design-related personas as placeholders, so they don't override the frontend-design skill.
 
 `setup.sh` also offers to write agent and design rules into `~/.claude/CLAUDE.md` — Claude Code's global instruction file. When installed there, the rules apply to every project on your machine automatically, with no per-project setup required.
 
@@ -59,7 +59,7 @@ Only relevant if you're building apps that make LLM calls. You write YAML test c
 | Tool | Mode | Cost |
 | --- | --- | --- |
 | **The Agency** | Always on in Claude Code globally | Free |
-| **Impeccable** | Always on in Claude Code globally | Free |
+| **frontend-design** | Loaded for UI work in Claude Code and Codex | Free |
 | **MiniFish** | Interactive: run in this dashboard | Free tool; local model compute only |
 | **PromptFoo** | On demand: test LLM prompts in your apps | Free tool; provider fees if you use cloud APIs |
 
@@ -75,7 +75,7 @@ Only relevant if you're building apps that make LLM calls. You write YAML test c
 - **PromptFoo** - Edit config files, run evals, view structured pass/fail results (red-team via CLI)
 - **Configure** - All reference and config in one place, with inner tabs:
   - **Agents** - Browse and search all installed Agency personas (count depends on upstream; typically around 180)
-  - **Design** - Reference grid of all 17 Impeccable commands; click to copy
+  - **Design** - Prompt shorthand grid (17 prompts); click to copy
   - **Personas** - Edit MiniFish agent personas (name, emoji, color, system prompt)
   - **Settings** - Configure Ollama URL, default model, default agent count and rounds
 
@@ -199,14 +199,14 @@ MIT. Each bundled tool retains its own license:
 See `THIRD_PARTY_NOTICES.md` for attribution details.
 
 - The Agency: MIT
-- Impeccable: Apache 2.0
+- Anthropic Skills (frontend-design): Apache 2.0
 - PromptFoo: MIT
 - MiroFish (inspiration for MiniFish): AGPL-3.0
 
 ## Credits
 
 - [The Agency](https://github.com/msitarzewski/agency-agents) by msitarzewski
-- [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus
+- [Anthropic Skills](https://github.com/anthropics/skills) (frontend-design)
 - [PromptFoo](https://github.com/promptfoo/promptfoo) by the PromptFoo team
 - [MiroFish](https://github.com/666ghj/MiroFish) by Guo Hangjiang (MiniFish inspiration)
 

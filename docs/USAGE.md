@@ -18,26 +18,26 @@ Think like a security engineer. Check for CSRF, session fixation, privilege esca
 
 ```text
 Build the dashboard page. Think like a frontend developer and UX designer.
-Follow the design rules in CLAUDE.md.
+Use the frontend-design skill.
 ```
 
 The agent personas give Claude Code specific deliverables, quality standards, and domain vocabulary for each role.
 
-## Frontend design that doesn't look like AI slop (Impeccable)
+## Frontend design that doesn't look like AI slop (frontend-design skill)
 
-Impeccable's rules are embedded in CLAUDE.md so they're always active. Claude Code will automatically avoid the common pitfalls: Inter font, purple gradients, generic card layouts, bounce animations.
+Anthropic's `frontend-design` skill is installed globally and CLAUDE.md tells Claude Code to load it for any UI work. It makes the model write a design plan (colors, type, layout), check that plan against generic defaults, build, then critique a screenshot.
 
-When you want to push further, use these concepts directly in your prompts:
+The skill follows your brief over its own taste, so the most effective thing you can do is give a concrete direction instead of "make it look nice": a named reference, the fonts, the palette, the mood.
+
+**Give a direction:** "Design this like a printed field-service manual: Schibsted Grotesk only, white and one signal orange, no cards, wide margins."
 
 **Simplify:** "This page is too complex. Distill it down. Progressive disclosure, hide advanced options, reduce cognitive load."
 
-**Brand it:** "Apply our brand colors: Navy #1B2B4B primary, Coral #FF6B6B accent, Cream #FFF8F0 background. Use the accent sparingly for CTAs only."
-
-**Add personality:** "Add one memorable micro-interaction: when the user completes onboarding, stagger-animate the dashboard elements in from the edges."
+**Add personality:** "Add one memorable moment: when the user completes onboarding, stagger-animate the dashboard elements in from the edges."
 
 **Quality check:** "Audit this component for accessibility (contrast ratios, keyboard nav, screen reader labels), responsive breakpoints, and missing states (loading, error, empty)."
 
-The slash commands in the Configure > Design tab (e.g. `/colorize`, `/audit`, `/wow`) are shorthand for these concepts. Click any to copy it.
+The prompts in the Configure > Design tab (e.g. `/colorize`, `/audit`, `/wow`) are plain-text shorthand for these requests. Click any to copy it.
 
 ## Testing LLM prompts before shipping (PromptFoo)
 

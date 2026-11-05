@@ -4,7 +4,7 @@ set -euo pipefail
 # ============================================================================
 # AI Dev Utility - Unified AI Developer Toolkit Setup
 # 4 tools, local-first, no required API costs when using Ollama
-# The Agency | Impeccable | PromptFoo | MiniFish
+# The Agency | frontend-design | PromptFoo | MiniFish
 # ============================================================================
 
 BOLD='\033[1m'
@@ -101,7 +101,7 @@ print_usage() {
     echo "Usage: ./setup.sh [OPTIONS]"
     echo ""
     echo "Options:"
-    echo "  (no flags)       Install core: Agency + Impeccable + PromptFoo + MiniFish"
+    echo "  (no flags)       Install core: Agency + frontend-design + PromptFoo + MiniFish"
     echo "  --ollama         Also install Ollama and pull a default model"
     echo "  --project DIR    Apply AI Dev Utility configs to an existing project"
     echo "  --help           Show this help"
@@ -151,39 +151,50 @@ else
     log "Installed agents for Claude Code"
 fi
 
-# ============================================================================
-# 2. Impeccable - Frontend Design Commands
-# ============================================================================
-section "2/4 Impeccable (Design Commands)"
+# Mark hard-coded visual defaults in design-related personas as placeholders so they
+# don't override the frontend-design skill (idempotent; safe to re-run)
+python3 - "$CLAUDE_AGENTS_DIR" <<'PY' || warn "Could not patch design personas (non-fatal)"
+import os, re, sys
+d = sys.argv[1]
+note = ("> **Design override (frontend-design):** Fonts, hex palettes, gradients and CSS in this file are "
+        "illustrative placeholders, not defaults. For real UI work, follow the `frontend-design` skill and the "
+        "user's brief. Choose type, color and layout for the specific subject; do not copy these values.")
+for n in ["design-ui-designer", "design-ux-architect", "design-whimsy-injector", "design-brand-guardian",
+          "design-visual-storyteller", "engineering-senior-developer", "engineering-rapid-prototyper"]:
+    p = os.path.join(d, n + ".md")
+    if not os.path.exists(p):
+        continue
+    s = open(p).read()
+    m = re.match(r"(---\n.*?\n---\n)", s, re.S)
+    if m and "Design override (frontend-design)" not in s:
+        open(p, "w").write(m.group(1) + "\n" + note + "\n" + s[m.end():])
+PY
 
-IMPECCABLE_DIR="$SCRIPT_DIR/.cache/impeccable"
-if [[ -d "$IMPECCABLE_DIR" ]]; then
-    run_with_spinner "Updating Impeccable" git -C "$IMPECCABLE_DIR" pull --quiet || true
+# ============================================================================
+# 2. frontend-design - Anthropic's official design skill
+# ============================================================================
+section "2/4 frontend-design (Design Skill)"
+
+SKILLS_REPO_DIR="$SCRIPT_DIR/.cache/anthropic-skills"
+if [[ -d "$SKILLS_REPO_DIR" ]]; then
+    run_with_spinner "Updating Anthropic skills" git -C "$SKILLS_REPO_DIR" pull --quiet || true
 else
-    run_with_spinner "Cloning Impeccable" git clone --quiet --depth 1 https://github.com/pbakaus/impeccable.git "$IMPECCABLE_DIR"
+    run_with_spinner "Cloning Anthropic skills" git clone --quiet --depth 1 https://github.com/anthropics/skills.git "$SKILLS_REPO_DIR"
 fi
 
-# Install for Claude Code
-CLAUDE_SKILLS_DIR="$HOME/.claude/skills"
-mkdir -p "$CLAUDE_SKILLS_DIR"
-
-# Try the official install paths
-INSTALLED_IMPECCABLE=false
-for dir in "skills" "claude-code" "src"; do
-    if [[ -d "$IMPECCABLE_DIR/$dir" ]]; then
-        cp -r "$IMPECCABLE_DIR/$dir/"* "$CLAUDE_SKILLS_DIR/" 2>/dev/null || true
-        INSTALLED_IMPECCABLE=true
-        break
-    fi
-done
-
-if ! $INSTALLED_IMPECCABLE; then
-    find "$IMPECCABLE_DIR" -maxdepth 2 -name "*.md" ! -name "README.md" ! -name "LICENSE*" ! -name "CHANGELOG*" \
-        -exec cp {} "$CLAUDE_SKILLS_DIR/" \; 2>/dev/null || true
+FRONTEND_DESIGN_SRC="$SKILLS_REPO_DIR/skills/frontend-design"
+if [[ -f "$FRONTEND_DESIGN_SRC/SKILL.md" ]]; then
+    # Claude Code reads ~/.claude/skills; Codex reads ~/.agents/skills
+    for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+        mkdir -p "$skills_dir"
+        rm -rf "$skills_dir/frontend-design"
+        cp -R "$FRONTEND_DESIGN_SRC" "$skills_dir/frontend-design"
+    done
+    echo "skills" >> "$MANIFEST_FILE"
+    log "Installed frontend-design skill into ~/.claude/skills/ and ~/.agents/skills/"
+else
+    err "frontend-design skill not found in $SKILLS_REPO_DIR"
 fi
-
-echo "skills" >> "$MANIFEST_FILE"
-log "Installed Impeccable design skills into ~/.claude/skills/"
 
 # ============================================================================
 # Global Claude Code rules (~/.claude/CLAUDE.md)
@@ -335,7 +346,7 @@ section "Setup Complete!"
 
 echo -e "${BOLD}Installed:${NC}"
 echo -e "  ${GREEN}[+]${NC} The Agency     180 agent personas in ~/.claude/agents/"
-echo -e "  ${GREEN}[+]${NC} Impeccable     Design skills in ~/.claude/skills/"
+echo -e "  ${GREEN}[+]${NC} frontend-design Design skill in ~/.claude/skills/ and ~/.agents/skills/"
 if $INSTALL_GLOBAL_CLAUDE; then
     echo -e "  ${GREEN}[+]${NC} Global rules   Agent + design rules in ~/.claude/CLAUDE.md"
 else

@@ -40,7 +40,7 @@ else
     echo ""
     echo "You can still remove components manually:"
     echo "  Agents:        rm -rf ~/.claude/agents/"
-    echo "  Skills:        rm -rf ~/.claude/skills/"
+    echo "  Skills:        rm -rf ~/.claude/skills/frontend-design ~/.agents/skills/frontend-design"
     echo "  Global rules:  rm ~/.claude/CLAUDE.md"
     echo "  PromptFoo:     npm uninstall -g promptfoo"
     exit 0
@@ -54,7 +54,7 @@ echo -e "${BOLD}Installed components:${NC}"
 
 [[ "$HAS_AGENTS" == true ]]        && echo -e "  ${GREEN}[+]${NC} Agent personas     (~/.claude/agents/)" \
                                    || echo -e "  ${CYAN}[-]${NC} Agent personas     not installed"
-[[ "$HAS_SKILLS" == true ]]        && echo -e "  ${GREEN}[+]${NC} Design skills      (~/.claude/skills/)" \
+[[ "$HAS_SKILLS" == true ]]        && echo -e "  ${GREEN}[+]${NC} Design skill       (frontend-design)" \
                                    || echo -e "  ${CYAN}[-]${NC} Design skills      not installed"
 [[ "$HAS_GLOBAL_CLAUDE" == true ]] && echo -e "  ${GREEN}[+]${NC} Global CLAUDE.md   (~/.claude/CLAUDE.md)" \
                                    || echo -e "  ${CYAN}[-]${NC} Global CLAUDE.md   not installed"
@@ -103,18 +103,15 @@ remove_agents() {
 }
 
 remove_skills() {
-    if [[ -d "$HOME/.claude/skills" ]]; then
-        warn "This removes ALL files in ~/.claude/skills/ — including any you added manually."
-        read -r -p "  Confirm removal? [y/N]: " CONF
-        if [[ "$CONF" == "y" || "$CONF" == "Y" ]]; then
-            rm -rf "$HOME/.claude/skills"
-            log "Removed ~/.claude/skills/"
-        else
-            info "Skipped design skills."
+    local found=false d
+    for d in "$HOME/.claude/skills/frontend-design" "$HOME/.agents/skills/frontend-design"; do
+        if [[ -d "$d" ]]; then
+            found=true
+            rm -rf "$d"
+            log "Removed $d"
         fi
-    else
-        info "~/.claude/skills/ not found, skipping."
-    fi
+    done
+    $found || info "frontend-design skill not found, skipping."
 }
 
 remove_global_claude() {
@@ -178,7 +175,7 @@ if $REMOVE_ALL; then
     [[ "$HAS_PROMPTFOO" == true ]]     && remove_promptfoo
 else
     [[ "$HAS_AGENTS" == true ]]        && ask_remove "agent personas (~/.claude/agents/)"       && remove_agents
-    [[ "$HAS_SKILLS" == true ]]        && ask_remove "design skills (~/.claude/skills/)"        && remove_skills
+    [[ "$HAS_SKILLS" == true ]]        && ask_remove "frontend-design skill"        && remove_skills
     [[ "$HAS_GLOBAL_CLAUDE" == true ]] && ask_remove "global CLAUDE.md (~/.claude/CLAUDE.md)"  && remove_global_claude
     [[ "$HAS_PROMPTFOO" == true ]]     && ask_remove "PromptFoo (npm package)"                  && remove_promptfoo
 fi

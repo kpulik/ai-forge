@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 AI Dev Utility - Unified GUI
-One dashboard controlling all tools: Agency, Impeccable, PromptFoo, MiniFish.
+One dashboard controlling all tools: Agency, frontend-design, PromptFoo, MiniFish.
 
 Run:    python forge.py
 Open:   http://localhost:8000
@@ -53,16 +53,16 @@ DEFAULT_AGENTS = [
 ]
 
 # ============================================================================
-# Impeccable Commands Reference
+# Design Prompt Shorthand
 # ============================================================================
 
-IMPECCABLE_COMMANDS = [
+DESIGN_PROMPTS = [
     {"cmd": "/audit", "desc": "Run a comprehensive quality check on your UI: accessibility, contrast, responsive breakpoints, loading/error/empty states.", "category": "quality"},
     {"cmd": "/critique", "desc": "Get honest design criticism. Identifies what's weak, generic, or inconsistent.", "category": "quality"},
     {"cmd": "/distill", "desc": "Simplify a complex UI. Progressive disclosure, reduce cognitive load, hide advanced options.", "category": "simplify"},
     {"cmd": "/strip", "desc": "Remove all decorative elements. Get to the raw functional core.", "category": "simplify"},
-    {"cmd": "/colorize", "desc": "Apply a brand color palette. Dominant color with sharp accents, OKLCH color space.", "category": "style"},
-    {"cmd": "/typeset", "desc": "Choose distinctive typography. Pair a display font with a body font. Never Inter/Roboto/Arial.", "category": "style"},
+    {"cmd": "/colorize", "desc": "Apply a brand color palette. State the exact colors and where the accent is allowed.", "category": "style"},
+    {"cmd": "/typeset", "desc": "Choose distinctive typography for this subject. Name the family or families and their roles.", "category": "style"},
     {"cmd": "/animate", "desc": "Add purposeful motion. Staggered reveals on load, meaningful hover states. No bounce easing.", "category": "enhance"},
     {"cmd": "/delight", "desc": "Add one memorable micro-interaction that makes the UI feel special and unique.", "category": "enhance"},
     {"cmd": "/polish", "desc": "Refine spacing, alignment, shadows, and small details that separate good from great.", "category": "enhance"},
@@ -488,7 +488,7 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;hei
 .agency-preview{font-size:12px;color:var(--text-3);line-height:1.4}
 .agency-file{font-family:var(--mono);font-size:10px;color:var(--text-3);background:var(--bg-1);padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
 
-/* Impeccable grid */
+/* Design prompt grid */
 .imp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .imp-card{padding:14px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all .12s}
 .imp-card:hover{border-color:var(--acc);background:var(--bg-3)}
@@ -659,8 +659,8 @@ function renderDash(m){
     </div>
     <div class="dash-card" onclick="nav('configure')">
       <div class="dc-badge badge-alwayson">Always On</div>
-      <div class="dc-title">Agency + Impeccable</div>
-      <div class="dc-desc">${agCnt} agent personas and 17 design commands are installed globally in <span style="font-family:var(--mono);color:var(--acc);font-size:11px">~/.claude/agents/</span>. Active in every Claude Code session on your Mac. Nothing to run.</div>
+      <div class="dc-title">Agency + frontend-design</div>
+      <div class="dc-desc">${agCnt} agent personas and the frontend-design skill are installed globally in <span style="font-family:var(--mono);color:var(--acc);font-size:11px">~/.claude/agents/</span>. Active in every Claude Code session on your Mac. Nothing to run.</div>
       <div class="dc-action">Browse &rarr;</div>
     </div>
   </div>`;
@@ -907,11 +907,11 @@ async function viewAgentFile(file){
   el('modal').classList.add('open');
 }
 
-// --- Design panel (Impeccable) ---
+// --- Design panel (frontend-design) ---
 function renderDesignPanel(m){
   m.innerHTML=`
   <div style="margin-bottom:14px;font-size:13px;color:var(--text-2);line-height:1.6">
-    Slash commands to use when prompting Claude Code to build or improve UI. Click any command to copy it, then paste it in a Claude Code conversation.
+    Prompt shorthand for building or improving UI. Click any to copy it, then paste it in a Claude Code or Codex conversation. The frontend-design skill loads automatically for UI work.
   </div>
   <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
     <button class="btn btn-sm btn-primary" onclick="filterImp('all')">All</button>
@@ -922,18 +922,12 @@ function renderDesignPanel(m){
   </div>
   <div class="imp-grid" id="impGrid"><div class="empty">Loading...</div></div>
   <div class="card" style="margin-top:20px">
-    <div class="card-title">Anti-patterns (always active via CLAUDE.md)</div>
-    <div style="margin-top:10px;font-size:12px;color:var(--text-2);line-height:1.9;font-family:var(--mono)">
-      Never Inter, Roboto, Arial, or system-ui as display fonts<br>
-      Never purple-on-white gradient hero sections<br>
-      Never uniform rounded rectangles with drop shadows everywhere<br>
-      Never bounce or elastic easing on UI elements<br>
-      Never pure #000 text on pure #FFF background<br>
-      Never evenly distributed pastels with no dominant accent<br>
-      Never card grids with no visual hierarchy
+    <div class="card-title">How design work is guided</div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text-2);line-height:1.7">
+      Anthropic's frontend-design skill (installed to ~/.claude/skills and ~/.agents/skills) writes a design plan, checks it against generic defaults, builds, then critiques a screenshot. Your brief wins, so give a concrete direction.
     </div>
   </div>`;
-  fetch('/api/impeccable').then(r=>r.json()).then(cmds=>{
+  fetch('/api/design-prompts').then(r=>r.json()).then(cmds=>{
     el('impGrid').innerHTML=cmds.map(c=>`<div class="imp-card" data-cat="${c.category}" onclick="copyCmd('${c.cmd}')"><div class="imp-cmd">${c.cmd}</div><div class="imp-desc">${c.desc}</div><div class="imp-cat cat-${c.category}">${c.category}</div></div>`).join('');
   });
 }
@@ -1088,7 +1082,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             txt=read_config_file(fn)
             if txt: self.t(txt)
             else: self.j({"error":"not found"},404)
-        elif p=="/api/impeccable": self.j(IMPECCABLE_COMMANDS)
+        elif p=="/api/design-prompts": self.j(DESIGN_PROMPTS)
         elif p=="/api/settings": self.j(APP_SETTINGS)
         elif p=="/api/stream":
             self._sse_stream()

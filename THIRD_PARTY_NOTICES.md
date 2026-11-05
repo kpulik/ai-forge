@@ -11,10 +11,10 @@ The project integrates with or references third-party projects. Each third-party
 - License: MIT
 - How used: Cloned by setup scripts and installed into local Claude directories.
 
-2. Impeccable
-- Repository: https://github.com/pbakaus/impeccable
-- License: Apache-2.0
-- How used: Cloned by setup scripts and installed into local Claude skills directories.
+2. Anthropic Skills (frontend-design)
+- Repository: https://github.com/anthropics/skills
+- License: Apache-2.0 (see skills/frontend-design/LICENSE.txt in that repository)
+- How used: Cloned by setup scripts; the frontend-design skill is copied into local Claude and Codex skills directories.
 
 3. PromptFoo
 - Repository: https://github.com/promptfoo/promptfoo
